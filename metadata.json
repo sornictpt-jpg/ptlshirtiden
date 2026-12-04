@@ -1,0 +1,6 @@
+{
+  "name": "จองเสื้ออัตลักษณ์พัทลุง",
+  "description": "ระบบจองเสื้ออัตลักษณ์พัทลุง พร้อมอัปโหลดสลิปการโอนเงิน สรุปยอดการจอง ค้นหา แก้ไขข้อมูล และชุดโค้ด Google Apps Script เชื่อมต่อ Google Sheets",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

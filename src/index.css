@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Pastel Blue & Rose SweetAlert2 Harmonization */
+.swal2-popup {
+  font-family: var(--font-sans) !important;
+  border-radius: 1rem !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 20px 45px -15px rgba(56, 189, 248, 0.18), 0 8px 20px -10px rgba(244, 114, 182, 0.14) !important;
+}
+
+.swal2-title {
+  color: #0F172A !important;
+  font-weight: 700 !important;
+}
+
+.swal2-confirm {
+  background-color: #0284C7 !important;
+  border-radius: 0.625rem !important;
+  font-weight: 600 !important;
+}
+
+.swal2-confirm:hover {
+  background-color: #0369A1 !important;
+}
+
+.swal2-cancel {
+  background-color: #F1F5F9 !important;
+  color: #475569 !important;
+  border-radius: 0.625rem !important;
+  font-weight: 600 !important;
+}
