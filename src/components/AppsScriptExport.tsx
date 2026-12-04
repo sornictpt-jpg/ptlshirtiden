@@ -17,6 +17,7 @@ import {
   GAS_WEB_APP_URL,
   INDEX_HTML_TEMPLATE,
 } from '../data/appsScriptTemplates';
+import { verifySummaryPassword } from '../services/shirtApi';
 import type { AppConfigResponse } from '../types';
 
 interface AppsScriptExportProps {
@@ -46,12 +47,8 @@ export function AppsScriptExport({
     if (!passwordInput.trim() || isVerifying) return;
     setIsVerifying(true);
     try {
-      const res = await fetch('/api/auth/summary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
-      });
-      if (!res.ok) {
+      const ok = await verifySummaryPassword(passwordInput);
+      if (!ok) {
         await Swal.fire({
           icon: 'error',
           title: 'รหัสผ่านไม่ถูกต้อง',

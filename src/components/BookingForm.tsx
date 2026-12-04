@@ -21,13 +21,14 @@ import type {
   ShirtHistoryItem,
 } from '../types';
 import { SearchableDeptSelect } from './SearchableDeptSelect';
+import { createShirtBooking, fetchBookingHistory } from '../services/shirtApi';
 
 interface BookingFormProps {
   config: AppConfigResponse;
   onBookingCreated: (booking: ShirtBooking, nextId: string) => void;
 }
 
-const SHIRT_IMAGE_SRC = '/assets/aistudio/____________________________1__21e136a2.png';
+const SHIRT_IMAGE_SRC = './assets/aistudio/____________________________1__21e136a2.png';
 
 function getTodayDDMMYYYY(): string {
   const now = new Date();
@@ -63,12 +64,8 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
     try {
       setHistoryLoading(true);
       setHistoryError(null);
-      const res = await fetch('/api/history');
-      if (!res.ok) {
-        throw new Error('ไม่สามารถโหลดประวัติการบันทึกได้');
-      }
-      const data = (await res.json()) as { history?: ShirtHistoryItem[] };
-      setHistory(Array.isArray(data.history) ? data.history : []);
+      const list = await fetchBookingHistory();
+      setHistory(list);
     } catch (err) {
       setHistoryError(err instanceof Error ? err.message : 'โหลดข้อมูลประวัติไม่สำเร็จ');
     } finally {
@@ -229,29 +226,20 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
     });
 
     try {
-      const response = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullname: fullname.trim(),
-          sex,
-          mobile: mobile.trim(),
-          person,
-          dept: person === 'บุคลากรโรงพยาบาล' ? dept : '-',
-          size,
-          numshirt,
-          status: 'จอง',
-          notedate,
-          fileData,
-          fileName,
-          mimeType,
-        }),
+      const data = await createShirtBooking({
+        fullname: fullname.trim(),
+        sex,
+        mobile: mobile.trim(),
+        person,
+        dept: person === 'บุคลากรโรงพยาบาล' ? dept : '-',
+        size,
+        numshirt,
+        status: 'จอง',
+        notedate,
+        fileData,
+        fileName,
+        mimeType,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
-      }
 
       const savedBooking: ShirtBooking = data.booking;
       onBookingCreated(savedBooking, data.nextId);

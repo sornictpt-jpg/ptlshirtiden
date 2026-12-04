@@ -22,6 +22,12 @@ import type {
   StatusOption,
 } from '../types';
 import { SearchableDeptSelect } from './SearchableDeptSelect';
+import {
+  fetchSummaryBookings,
+  UnauthorizedSummaryError,
+  updateShirtBooking,
+  verifySummaryPassword,
+} from '../services/shirtApi';
 
 interface SummaryDashboardProps {
   config: AppConfigResponse;
@@ -67,19 +73,13 @@ export function SummaryDashboard({
       setIsLoading(true);
       setLoadError(null);
       try {
-        const res = await fetch('/api/bookings', {
-          headers: { 'x-summary-password': pwd },
-        });
-        if (res.status === 401) {
+        const list = await fetchSummaryBookings(pwd);
+        setBookings(list);
+      } catch (err) {
+        if (err instanceof UnauthorizedSummaryError) {
           onLock();
           return;
         }
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'ไม่สามารถโหลดข้อมูลการจองได้');
-        }
-        setBookings(data.bookings ?? []);
-      } catch (err) {
         setLoadError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการโหลดข้อมูล');
       } finally {
         setIsLoading(false);
@@ -99,12 +99,8 @@ export function SummaryDashboard({
     if (!passwordInput.trim() || isVerifying) return;
     setIsVerifying(true);
     try {
-      const res = await fetch('/api/auth/summary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
-      });
-      if (!res.ok) {
+      const ok = await verifySummaryPassword(passwordInput);
+      if (!ok) {
         await Swal.fire({
           icon: 'error',
           title: 'รหัสผ่านไม่ถูกต้อง',
@@ -224,35 +220,22 @@ export function SummaryDashboard({
     });
 
     try {
-      const res = await fetch(`/api/bookings/${encodeURIComponent(editingRow.idshirt)}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-summary-password': unlockedPassword,
-        },
-        body: JSON.stringify({
-          fullname: editFullname.trim(),
-          sex: editSex,
-          mobile: editMobile.trim(),
-          person: editPerson,
-          dept: editPerson === 'บุคลากรโรงพยาบาล' ? editDept : '-',
-          size: editSize,
-          numshirt: editNumshirt,
-          status: editStatus,
-          notedate: editNotedate.trim(),
-          existingFile: editingRow.file,
-          ...(editFileData
-            ? { fileData: editFileData, fileName: editFileName, mimeType: editMimeType }
-            : {}),
-        }),
+      const updated = await updateShirtBooking(unlockedPassword, editingRow.idshirt, {
+        fullname: editFullname.trim(),
+        sex: editSex,
+        mobile: editMobile.trim(),
+        person: editPerson,
+        dept: editPerson === 'บุคลากรโรงพยาบาล' ? editDept : '-',
+        size: editSize,
+        numshirt: editNumshirt,
+        status: editStatus,
+        notedate: editNotedate.trim(),
+        existingFile: editingRow.file,
+        ...(editFileData
+          ? { fileData: editFileData, fileName: editFileName, mimeType: editMimeType }
+          : {}),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'ไม่สามารถแก้ไขข้อมูลได้');
-      }
-
-      const updated: ShirtBooking = data.booking;
       setBookings((prev) => prev.map((item) => (item.idshirt === updated.idshirt ? updated : item)));
       setEditingRow(null);
       await fetchBookings(unlockedPassword);

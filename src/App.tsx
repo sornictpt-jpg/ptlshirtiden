@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookingForm } from './components/BookingForm';
 import { SummaryDashboard } from './components/SummaryDashboard';
 import { AppsScriptExport } from './components/AppsScriptExport';
+import { fetchAppConfig } from './services/shirtApi';
 import type { AppConfigResponse, ShirtBooking } from './types';
 
 type ActiveTab = 'booking' | 'summary' | 'script';
@@ -15,11 +16,7 @@ export default function App() {
   const loadConfig = useCallback(async () => {
     try {
       setLoadError(null);
-      const res = await fetch('/api/config');
-      if (!res.ok) {
-        throw new Error('ไม่สามารถโหลดข้อมูลตั้งค่าจากระบบได้');
-      }
-      const data = (await res.json()) as AppConfigResponse;
+      const data = await fetchAppConfig();
       setConfig(data);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
