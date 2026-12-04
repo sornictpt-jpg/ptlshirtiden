@@ -686,7 +686,7 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
       <section className="rounded-2xl border border-rose-200/80 bg-white p-6 sm:p-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">ประวัติการบันทึกการจอง (tblshirt)</h2>
+            <h2 className="text-lg font-bold text-slate-900">ประวัติการบันทึกการจอง</h2>
             <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
               แสดง {filteredHistory.length.toLocaleString()} รายการ · รวม {totalHistoryShirts.toLocaleString()} ตัว
             </p>
