@@ -60,6 +60,7 @@ export function SummaryDashboard({
   const [editMobile, setEditMobile] = useState('');
   const [editPerson, setEditPerson] = useState<PersonOption>('บุคลากรโรงพยาบาล');
   const [editDept, setEditDept] = useState('');
+  const [editEct, setEditEct] = useState('');
   const [editSize, setEditSize] = useState('M');
   const [editNumshirt, setEditNumshirt] = useState(1);
   const [editStatus, setEditStatus] = useState<StatusOption>('จอง');
@@ -133,6 +134,7 @@ export function SummaryDashboard({
         row.fullname.toLowerCase().includes(q) ||
         row.mobile.toLowerCase().includes(q) ||
         row.dept.toLowerCase().includes(q) ||
+        (row.ect || '').toLowerCase().includes(q) ||
         row.size.toLowerCase().includes(q) ||
         row.status.toLowerCase().includes(q) ||
         row.notedate.toLowerCase().includes(q)
@@ -164,6 +166,7 @@ export function SummaryDashboard({
     setEditMobile(row.mobile);
     setEditPerson(row.person);
     setEditDept(row.person === 'บุคลากรโรงพยาบาล' && row.dept !== '-' ? row.dept : '');
+    setEditEct(row.person === 'บุคคลภายนอก' && row.ect && row.ect !== '-' ? row.ect : '');
     setEditSize(row.size);
     setEditNumshirt(row.numshirt);
     setEditStatus(row.status);
@@ -226,6 +229,7 @@ export function SummaryDashboard({
         mobile: editMobile.trim(),
         person: editPerson,
         dept: editPerson === 'บุคลากรโรงพยาบาล' ? editDept : '-',
+        ect: editPerson === 'บุคคลภายนอก' ? editEct.trim() || '-' : '-',
         size: editSize,
         numshirt: editNumshirt,
         status: editStatus,
@@ -270,6 +274,7 @@ export function SummaryDashboard({
       'status',
       'notedate',
       'file',
+      'ect',
     ];
     const escapeCsv = (val: string | number) => {
       const str = String(val ?? '');
@@ -289,6 +294,7 @@ export function SummaryDashboard({
         r.status,
         r.notedate,
         r.file,
+        r.ect || '-',
       ]
         .map(escapeCsv)
         .join(',')
@@ -568,6 +574,9 @@ export function SummaryDashboard({
                       {row.person === 'บุคลากรโรงพยาบาล' && row.dept && row.dept !== '-' && (
                         <div className="text-xs text-slate-500 truncate">{row.dept}</div>
                       )}
+                      {row.person === 'บุคคลภายนอก' && row.ect && row.ect !== '-' && (
+                        <div className="text-xs text-slate-500 truncate">{row.ect}</div>
+                      )}
                     </td>
                     <td className="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">{row.size}</td>
                     <td className="py-3 px-3 text-right font-semibold text-slate-800 tabular-nums whitespace-nowrap">
@@ -713,7 +722,11 @@ export function SummaryDashboard({
                     onChange={(e) => {
                       const val = e.target.value as PersonOption;
                       setEditPerson(val);
-                      if (val === 'บุคคลภายนอก') setEditDept('');
+                      if (val === 'บุคคลภายนอก') {
+                        setEditDept('');
+                      } else {
+                        setEditEct('');
+                      }
                     }}
                     className="w-full min-h-[40px] rounded-xl border border-sky-200 px-3 py-2 text-sm text-slate-900 focus:border-sky-400 focus:outline-none"
                   >
@@ -722,13 +735,24 @@ export function SummaryDashboard({
                   </select>
                 </div>
 
-                {editPerson === 'บุคลากรโรงพยาบาล' && (
+                {editPerson === 'บุคลากรโรงพยาบาล' ? (
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1">หน่วยงาน</label>
                     <SearchableDeptSelect
                       depts={config.depts}
                       value={editDept}
                       onChange={setEditDept}
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">ระบุชื่อหน่วยงาน</label>
+                    <input
+                      type="text"
+                      value={editEct}
+                      onChange={(e) => setEditEct(e.target.value)}
+                      placeholder="ระบุชื่อหน่วยงาน หรือสังกัด (ถ้ามี)"
+                      className="w-full min-h-[40px] rounded-xl border border-sky-200 px-3 py-2 text-sm text-slate-900 focus:border-sky-400 focus:outline-none"
                     />
                   </div>
                 )}

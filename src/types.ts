@@ -16,6 +16,7 @@ export interface ShirtBooking {
   notedate: string;
   file: string;
   fileName?: string;
+  ect?: string;
 }
 
 export interface ShirtHistoryItem {
@@ -46,6 +47,7 @@ export interface BookingPayload {
   mobile: string;
   person: PersonOption;
   dept: string;
+  ect?: string;
   size: string;
   numshirt: number;
   status?: StatusOption;

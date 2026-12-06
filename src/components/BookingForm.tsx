@@ -44,6 +44,7 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
   const [mobile, setMobile] = useState('');
   const [person, setPerson] = useState<PersonOption>('บุคลากรโรงพยาบาล');
   const [dept, setDept] = useState('');
+  const [ect, setEct] = useState('');
   const [size, setSize] = useState(config.sizes[2]?.size ?? config.sizes[0]?.size ?? 'M');
   const [numshirt, setNumshirt] = useState(1);
   const [fileData, setFileData] = useState<string>('');
@@ -232,6 +233,7 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
         mobile: mobile.trim(),
         person,
         dept: person === 'บุคลากรโรงพยาบาล' ? dept : '-',
+        ect: person === 'บุคคลภายนอก' ? ect.trim() || '-' : '-',
         size,
         numshirt,
         status: 'จอง',
@@ -262,6 +264,7 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
       setFullname('');
       setMobile('');
       setDept('');
+      setEct('');
       setNumshirt(1);
       clearSelectedFile();
 
@@ -460,9 +463,9 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
             </div>
           </div>
 
-          {/* Row 2: Person & Conditional Dept */}
+          {/* Row 2: Person & Conditional Dept / Ect */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-            <div className={person === 'บุคลากรโรงพยาบาล' ? 'md:col-span-5' : 'md:col-span-12'}>
+            <div className="md:col-span-5">
               <span className="block text-sm font-semibold text-slate-700 mb-1.5">
                 ประเภท <span className="text-rose-500">*</span>
               </span>
@@ -477,6 +480,8 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
                         setPerson(option);
                         if (option === 'บุคคลภายนอก') {
                           setDept('');
+                        } else {
+                          setEct('');
                         }
                       }}
                       className={`min-h-[38px] rounded-lg px-3 text-sm font-medium transition-colors whitespace-nowrap truncate ${
@@ -492,7 +497,7 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
               </div>
             </div>
 
-            {person === 'บุคลากรโรงพยาบาล' && (
+            {person === 'บุคลากรโรงพยาบาล' ? (
               <div className="md:col-span-7">
                 <label htmlFor="dept-select" className="block text-sm font-semibold text-slate-700 mb-1.5">
                   หน่วยงาน <span className="text-rose-500">*</span>
@@ -507,6 +512,20 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
                 {config.deptMessage && (
                   <p className="mt-1.5 text-xs text-rose-600">{config.deptMessage}</p>
                 )}
+              </div>
+            ) : (
+              <div className="md:col-span-7">
+                <label htmlFor="ect" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  ระบุชื่อหน่วยงาน
+                </label>
+                <input
+                  id="ect"
+                  type="text"
+                  value={ect}
+                  onChange={(e) => setEct(e.target.value)}
+                  placeholder="ระบุชื่อหน่วยงาน หรือสังกัด (ถ้ามี)"
+                  className="w-full min-h-[44px] rounded-xl border border-sky-200/80 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                />
               </div>
             )}
           </div>

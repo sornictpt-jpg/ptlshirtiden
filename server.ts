@@ -36,6 +36,7 @@ interface ShirtRow {
   notedate: string;
   file: string;
   fileName?: string;
+  ect?: string;
 }
 
 interface DatabaseSchema {
@@ -539,6 +540,7 @@ async function startServer() {
           status: rawStatus === 'รอรับเสื้อ' ? 'รอรับเสื้อ' : 'จอง',
           notedate: String(r[col('notedate', 10)] ?? '').trim(),
           file: String(r[col('file', 11)] ?? '').trim(),
+          ect: String(r[col('ect', 12)] ?? '').trim(),
         });
       }
       res.json({ bookings, sourceMode: 'gas' });
@@ -561,6 +563,8 @@ async function startServer() {
           : null;
       const rawDept = typeof body.dept === 'string' ? body.dept.trim() : '';
       const dept = person === 'บุคลากรโรงพยาบาล' ? rawDept : '-';
+      const rawEct = typeof body.ect === 'string' ? body.ect.trim() : '';
+      const ect = person === 'บุคคลภายนอก' ? rawEct || '-' : '-';
       const size = typeof body.size === 'string' ? body.size.trim() : '';
       const numshirt = Number.parseInt(String(body.numshirt ?? ''), 10);
 
@@ -585,6 +589,7 @@ async function startServer() {
         mobile,
         person,
         dept,
+        ect,
         size,
         numshirt,
         fileObj,
@@ -605,6 +610,7 @@ async function startServer() {
           mobile,
           person,
           dept,
+          ect,
           size,
           numshirt,
           money: typeof gasData.money === 'number' ? gasData.money : numshirt * PRICE_PER_SHIRT,
@@ -647,6 +653,7 @@ async function startServer() {
         mobile,
         person,
         dept,
+        ect,
         size,
         numshirt,
         money,
@@ -689,6 +696,8 @@ async function startServer() {
           : 'บุคลากรโรงพยาบาล';
       const rawDept = typeof body.dept === 'string' ? body.dept.trim() : '';
       const dept = person === 'บุคลากรโรงพยาบาล' ? rawDept : '-';
+      const rawEct = typeof body.ect === 'string' ? body.ect.trim() : '';
+      const ect = person === 'บุคคลภายนอก' ? rawEct || '-' : '-';
       const size = typeof body.size === 'string' ? body.size.trim() : '';
       const numshirt = Number.parseInt(String(body.numshirt ?? '1'), 10);
       const status = body.status === 'จอง' || body.status === 'รอรับเสื้อ' ? body.status : 'จอง';
@@ -720,6 +729,7 @@ async function startServer() {
         mobile,
         person,
         dept,
+        ect,
         size,
         numshirt,
         status,
@@ -755,6 +765,7 @@ async function startServer() {
             mobile,
             person,
             dept,
+            ect,
             size,
             numshirt,
             money: numshirt * PRICE_PER_SHIRT,
@@ -795,6 +806,7 @@ async function startServer() {
         mobile,
         person,
         dept,
+        ect,
         size,
         numshirt,
         money: numshirt * PRICE_PER_SHIRT,

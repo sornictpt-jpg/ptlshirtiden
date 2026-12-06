@@ -294,6 +294,7 @@ function parseGvizBookingRows(gvizRows: string[][]): ShirtBooking[] {
       status: rawStatus === 'รอรับเสื้อ' ? 'รอรับเสื้อ' : 'จอง',
       notedate: String(r[col('notedate', 10)] ?? '').trim(),
       file: String(r[col('file', 11)] ?? '').trim(),
+      ect: String(r[col('ect', 12)] ?? '').trim(),
     });
   }
   return bookings;
@@ -503,6 +504,7 @@ export async function createShirtBooking(
     mobile: payload.mobile,
     person: payload.person,
     dept: payload.dept,
+    ect: payload.ect ?? '-',
     size: payload.size,
     numshirt: payload.numshirt,
     fileObj,
@@ -526,6 +528,7 @@ export async function createShirtBooking(
     mobile: payload.mobile,
     person: payload.person,
     dept: payload.dept,
+    ect: payload.ect ?? '-',
     size: payload.size,
     numshirt: payload.numshirt,
     money:
@@ -551,6 +554,7 @@ export async function updateShirtBooking(
     mobile: string;
     person: PersonOption;
     dept: string;
+    ect?: string;
     size: string;
     numshirt: number;
     status: StatusOption;
@@ -598,6 +602,7 @@ export async function updateShirtBooking(
     mobile: payload.mobile,
     person: payload.person,
     dept: payload.dept,
+    ect: payload.ect ?? '-',
     size: payload.size,
     numshirt: payload.numshirt,
     status: payload.status,
@@ -626,6 +631,7 @@ export async function updateShirtBooking(
     mobile: payload.mobile,
     person: payload.person,
     dept: payload.dept,
+    ect: payload.ect ?? '-',
     size: payload.size,
     numshirt: payload.numshirt,
     money: payload.numshirt * PRICE_PER_SHIRT,

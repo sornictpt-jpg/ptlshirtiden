@@ -124,7 +124,8 @@ function ensureTblShirtHeader_(sheet) {
       'money',
       'status',
       'notedate',
-      'file'
+      'file',
+      'ect'
     ]);
   }
 }
@@ -279,13 +280,14 @@ function saveShirtBooking(payload) {
     const status = 'จอง';
     const notedate = formatDateDDMMYYYY_(new Date());
     const dept = payload.person === 'บุคลากรโรงพยาบาล' ? String(payload.dept || '').trim() : '-';
+    const ect = payload.person === 'บุคคลภายนอก' ? (String(payload.ect || '').trim() || '-') : '-';
     const mobile = String(payload.mobile || '').trim();
     const fileUrl = payload.fileObj ? uploadFileToDrive_(idshirt, payload.fileObj) : '';
 
     const targetRow = sheet.getLastRow() + 1;
     sheet.getRange(targetRow, 4).setNumberFormat('@');
     sheet.getRange(targetRow, 11).setNumberFormat('@');
-    sheet.getRange(targetRow, 1, 1, 12).setValues([[
+    sheet.getRange(targetRow, 1, 1, 13).setValues([[
       idshirt,
       String(payload.fullname || '').trim(),
       payload.sex,
@@ -297,7 +299,8 @@ function saveShirtBooking(payload) {
       money,
       status,
       notedate,
-      fileUrl
+      fileUrl,
+      ect
     ]]);
 
     return {
@@ -309,6 +312,7 @@ function saveShirtBooking(payload) {
         mobile: mobile,
         person: payload.person,
         dept: dept,
+        ect: ect,
         size: payload.size,
         numshirt: numshirt,
         money: money,
@@ -339,7 +343,7 @@ function getSummaryBookings(password) {
   if (!sheet || sheet.getLastRow() <= 1) {
     return [];
   }
-  const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 12).getValues();
+  const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, 13).getValues();
   const rows = [];
   for (let idx = 0; idx < data.length; idx++) {
     const row = data[idx];
@@ -362,7 +366,8 @@ function getSummaryBookings(password) {
       money: Number(row[8] || 0),
       status: String(row[9] || 'จอง').trim(),
       notedate: notedate,
-      file: String(row[11] || '').trim()
+      file: String(row[11] || '').trim(),
+      ect: String(row[12] || '').trim()
     });
   }
   return rows;
@@ -393,6 +398,7 @@ function updateShirtBooking(password, payload) {
   const numshirt = parseInt(payload.numshirt, 10) || 1;
   const money = numshirt * PRICE_PER_SHIRT;
   const dept = payload.person === 'บุคลากรโรงพยาบาล' ? String(payload.dept || '').trim() : '-';
+  const ect = payload.person === 'บุคคลภายนอก' ? (String(payload.ect || '').trim() || '-') : '-';
   const mobile = String(payload.mobile || '').trim();
   const notedate = String(payload.notedate || '').trim() || formatDateDDMMYYYY_(new Date());
 
@@ -403,7 +409,7 @@ function updateShirtBooking(password, payload) {
 
   sheet.getRange(targetRow, 4).setNumberFormat('@');
   sheet.getRange(targetRow, 11).setNumberFormat('@');
-  sheet.getRange(targetRow, 2, 1, 11).setValues([[
+  sheet.getRange(targetRow, 2, 1, 12).setValues([[
     String(payload.fullname || '').trim(),
     payload.sex,
     mobile,
@@ -414,7 +420,8 @@ function updateShirtBooking(password, payload) {
     money,
     payload.status,
     notedate,
-    fileUrl
+    fileUrl,
+    ect
   ]]);
 
   return {
@@ -426,6 +433,7 @@ function updateShirtBooking(password, payload) {
       mobile: mobile,
       person: payload.person,
       dept: dept,
+      ect: ect,
       size: payload.size,
       numshirt: numshirt,
       money: money,
@@ -444,9 +452,9 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
   <title>จองเสื้ออัตลักษณ์พัทลุง</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Noto Sans Thai', sans-serif; background: linear-gradient(135deg, #f0f9ff 0%, #fdf2f8 100%); min-height: 100vh; }
+    body { font-family: 'Sarabun', sans-serif; background: linear-gradient(135deg, #f0f9ff 0%, #fdf2f8 100%); min-height: 100vh; }
   </style>
 </head>
 <body class="text-slate-800 p-4 sm:p-6">
@@ -503,6 +511,10 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
             <label class="block text-sm font-semibold mb-1">หน่วยงาน (ค้นหาจาก tbldept)</label>
             <input type="text" id="dept-search" oninput="filterDeptOptions()" placeholder="พิมพ์ค้นหาหน่วยงาน..." class="w-full border border-sky-200 rounded-t-xl px-3 py-1.5 text-xs bg-sky-50/50" />
             <select id="dept" class="w-full border border-t-0 border-sky-200 rounded-b-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div id="ect-wrapper" style="display:none">
+            <label class="block text-sm font-semibold mb-1">ระบุชื่อหน่วยงาน</label>
+            <input type="text" id="ect" placeholder="ระบุชื่อหน่วยงาน หรือสังกัด (ถ้ามี)" class="w-full border border-sky-200 rounded-xl px-3 py-2 text-sm" />
           </div>
         </div>
 
@@ -644,6 +656,7 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
     function toggleDeptField() {
       const person = document.getElementById('person').value;
       document.getElementById('dept-wrapper').style.display = person === 'บุคลากรโรงพยาบาล' ? 'block' : 'none';
+      document.getElementById('ect-wrapper').style.display = person === 'บุคคลภายนอก' ? 'block' : 'none';
     }
 
     function updateMoney() {
@@ -672,12 +685,14 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
       Swal.fire({ title: 'กำลังบันทึกข้อมูล...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
       const fileObj = await readFileAsBase64(file);
+      const personVal = document.getElementById('person').value;
       const payload = {
         fullname: document.getElementById('fullname').value.trim(),
         sex: document.getElementById('sex').value,
         mobile: document.getElementById('mobile').value.trim(),
-        person: document.getElementById('person').value,
-        dept: document.getElementById('dept').value,
+        person: personVal,
+        dept: personVal === 'บุคลากรโรงพยาบาล' ? document.getElementById('dept').value : '-',
+        ect: personVal === 'บุคคลภายนอก' ? (document.getElementById('ect').value.trim() || '-') : '-',
         size: document.getElementById('size').value,
         numshirt: parseInt(document.getElementById('numshirt').value, 10) || 1,
         fileObj: fileObj
@@ -739,7 +754,8 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
       const filtered = summaryRows.filter(r =>
         r.idshirt.toLowerCase().includes(q) ||
         r.fullname.toLowerCase().includes(q) ||
-        r.dept.toLowerCase().includes(q)
+        r.dept.toLowerCase().includes(q) ||
+        (r.ect || '').toLowerCase().includes(q)
       );
       const totalShirts = filtered.reduce((s, r) => s + r.numshirt, 0);
       const totalMoney = filtered.reduce((s, r) => s + r.money, 0);
@@ -750,7 +766,7 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
         <tr>
           <td class="p-2.5 font-mono text-sky-700">\${r.idshirt}</td>
           <td class="p-2.5">\${r.fullname}</td>
-          <td class="p-2.5">\${r.dept}</td>
+          <td class="p-2.5">\${r.person === 'บุคคลภายนอก' && r.ect && r.ect !== '-' ? r.ect : r.dept}</td>
           <td class="p-2.5">\${r.size}</td>
           <td class="p-2.5 text-right">\${r.numshirt}</td>
           <td class="p-2.5 text-right text-rose-600 font-semibold">\${r.money.toLocaleString()}</td>
