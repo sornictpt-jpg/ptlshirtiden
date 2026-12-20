@@ -311,6 +311,10 @@ export function BookingForm({ config, onBookingCreated }: BookingFormProps) {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 [text-wrap:balance] leading-snug">
               จองเสื้ออัตลักษณ์พัทลุง
             </h1>
+
+            <p className="text-base sm:text-lg font-semibold text-rose-600">
+              เปิดจองรอบ3 วันที่ 20-30 ธันวาคม 2569
+            </p>
           </div>
 
           {/* Bank Account Card */}

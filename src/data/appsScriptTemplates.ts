@@ -458,26 +458,14 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
   </style>
 </head>
 <body class="text-slate-800 p-4 sm:p-6">
-  <!-- Login Screen -->
-  <section id="view-login" class="max-w-md mx-auto mt-10 bg-white border border-sky-200 rounded-2xl p-6 sm:p-8 shadow-sm text-center space-y-4">
-    <h1 class="text-xl font-bold text-slate-900">จองเสื้ออัตลักษณ์พัทลุง</h1>
-    <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
-      <p class="text-base font-bold text-rose-700">ปิดการจองเสื้ออัตลักษณ์พัทลุงรอบ2แล้ว</p>
-    </div>
-    <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบ</p>
-    <form onsubmit="submitLogin(event)" class="space-y-3 text-left">
-      <input type="password" id="login-password" required placeholder="กรอกรหัสผ่าน..." class="w-full border border-sky-200 rounded-xl px-3.5 py-2.5 text-sm" />
-      <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-rose-500 text-white font-semibold text-sm">
-        เข้าสู่ระบบ
-      </button>
-    </form>
-  </section>
-
-  <div id="app-shell" class="hidden max-w-5xl mx-auto space-y-6">
+  <div class="max-w-5xl mx-auto space-y-6">
     <!-- Header -->
     <header class="bg-white/90 border border-sky-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900">จองเสื้ออัตลักษณ์พัทลุง</h1>
+        <p class="text-sm font-semibold text-sky-700 mt-0.5">
+          เปิดจองรอบ3 วันที่ 20-30 ธันวาคม 2569
+        </p>
         <p class="text-sm text-rose-600 font-medium mt-0.5">
           ธนาคารกรุงไทย · บัญชีนายอดิศร ชุมคช · เลขบัญชี 908 0 33691 2
         </p>
@@ -619,31 +607,16 @@ export const INDEX_HTML_TEMPLATE = `<!DOCTYPE html>
     let unlockedPassword = null;
 
     window.onload = function () {
-      document.getElementById('login-password').focus();
+      google.script.run.withSuccessHandler(function (data) {
+        allDepts = data.depts || [];
+        allSizes = data.sizes || [];
+        document.getElementById('next-id').textContent = data.nextId || 'sh-001';
+        renderDeptOptions(allDepts);
+        const sizeSel = document.getElementById('size');
+        sizeSel.innerHTML = allSizes.map(s => '<option value="' + s + '">' + s + '</option>').join('');
+      }).getInitialData();
+      loadHistoryRows();
     };
-
-    function submitLogin(e) {
-      e.preventDefault();
-      const pwd = (document.getElementById('login-password').value || '').trim();
-      google.script.run.withSuccessHandler(function (ok) {
-        if (!ok) {
-          Swal.fire({ icon: 'error', title: 'รหัสผ่านไม่ถูกต้อง' });
-          return;
-        }
-        unlockedPassword = pwd;
-        document.getElementById('view-login').classList.add('hidden');
-        document.getElementById('app-shell').classList.remove('hidden');
-        google.script.run.withSuccessHandler(function (data) {
-          allDepts = data.depts || [];
-          allSizes = data.sizes || [];
-          document.getElementById('next-id').textContent = data.nextId || 'sh-001';
-          renderDeptOptions(allDepts);
-          const sizeSel = document.getElementById('size');
-          sizeSel.innerHTML = allSizes.map(s => '<option value="' + s + '">' + s + '</option>').join('');
-        }).getInitialData();
-        loadHistoryRows();
-      }).verifySummaryPassword(pwd);
-    }
 
     function loadHistoryRows() {
       google.script.run.withSuccessHandler(function (rows) {

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { BookingForm } from './components/BookingForm';
 import { SummaryDashboard } from './components/SummaryDashboard';
 import { AppsScriptExport } from './components/AppsScriptExport';
-import { LoginGate } from './components/LoginGate';
 import { fetchAppConfig } from './services/shirtApi';
 import type { AppConfigResponse, ShirtBooking } from './types';
 
@@ -25,18 +24,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (unlockedPassword) {
-      loadConfig();
-    }
-  }, [unlockedPassword, loadConfig]);
+    loadConfig();
+  }, [loadConfig]);
 
   const handleBookingCreated = (_booking: ShirtBooking, nextId: string) => {
     setConfig((prev) => (prev ? { ...prev, nextId } : prev));
   };
-
-  if (!unlockedPassword) {
-    return <LoginGate onLogin={(pwd) => setUnlockedPassword(pwd)} />;
-  }
 
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#F0F9FF] via-[#F9FAFB] to-[#FDF2F8] text-slate-800">
@@ -152,16 +145,7 @@ export default function App() {
       <footer className="border-t border-sky-200/60 bg-white/70 py-5 mt-8">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>จองเสื้ออัตลักษณ์พัทลุง · ธนาคารกรุงไทย บัญชีนายอดิศร ชุมคช (908 0 33691 2)</span>
-          <div className="flex items-center gap-4">
-            <span>ราคาตัวละ 120 บาท</span>
-            <button
-              type="button"
-              onClick={() => setUnlockedPassword(null)}
-              className="font-semibold text-rose-600 hover:text-rose-700 hover:underline"
-            >
-              ออกจากระบบ
-            </button>
-          </div>
+          <span>ราคาตัวละ 120 บาท</span>
         </div>
       </footer>
     </div>
